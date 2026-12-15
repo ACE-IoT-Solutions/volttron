@@ -106,6 +106,9 @@ class BaseRouter:
         is called at the end of the method to perform additional setup.
         '''
         self.socket = sock = self._socket_class(self.context, zmq.ROUTER)
+        # A restarted client may reconnect before its old pipe disconnects.
+        # Local control clients serialize identity ownership before connecting.
+        sock.router_handover = True
         sock.router_mandatory = True
         sock.sndtimeo = 0
         sock.tcp_keepalive = True
