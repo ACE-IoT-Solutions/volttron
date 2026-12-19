@@ -37,10 +37,19 @@ _log = logging.getLogger(__name__)
 ENCODE_FORMAT = 'ISO-8859-1'
 
 
-def deserialize_frames(frames: List[Frame]) -> List:
+def deserialize_frames(frames: List[Frame], *, preserve_strings: int = 0) -> List:
+    """Decode payloads while preserving a caller-specified textual VIP envelope.
+
+    VIP peers, users and message IDs are opaque strings, including when they
+    happen to be valid JSON numbers, booleans or containers. Payload frames
+    retain the existing JSON decoding behavior, including legacy scalar replies.
+    Nested argument lists are payloads and do not inherit the envelope prefix.
+    """
+    if preserve_strings < 0:
+        raise ValueError('preserve_strings must be nonnegative')
     decoded = []
 
-    for x in frames:
+    for index, x in enumerate(frames):
         if isinstance(x, list):
             decoded.append(deserialize_frames(x))
         elif isinstance(x, int):
@@ -61,6 +70,9 @@ def deserialize_frames(frames: List[Frame]) -> List:
             except UnicodeDecodeError as e:
                 _log.error(f"Unicode decode error: {e}")
                 decoded.append(x)
+                continue
+            if index < preserve_strings:
+                decoded.append(d)
                 continue
             try:
                 decoded.append(jsonapi.loads(d))
