@@ -257,7 +257,7 @@ class ZMQProxyRouter(Agent):
         while True:
             try:
                 frames = self.zmq_router.socket.recv_multipart(copy=False)
-                frames = deserialize_frames(frames)
+                frames = deserialize_frames(frames, preserve_strings=5)
                 sender, recipient, proto, auth_token, msg_id, subsystem = frames[:6]
                 sender = sender
                 recipient = recipient

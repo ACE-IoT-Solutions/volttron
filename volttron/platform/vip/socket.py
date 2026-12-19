@@ -558,7 +558,7 @@ class _Socket:
         # from volttron.utils.frame_serialization import decode_frames
         # decoded = decode_frames(frames)
 
-        myframes = deserialize_frames(frames)
+        myframes = deserialize_frames(frames, preserve_strings=4)
         dct = dict(zip(('peer', 'user', 'id', 'subsystem', 'args'), myframes))
         if via is not None:
             dct['via'] = via
